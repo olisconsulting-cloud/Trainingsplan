@@ -22,8 +22,10 @@ Internet und soll so gut werden, dass er sie an Freunde weitergibt.
   legt der Nutzer selbst fest. Die App gibt keinen Plan vor.
 - **Weitergabe an Freunde:** Die App muss ohne Erklärung und ohne Olivers
   Daten bei jemand anderem funktionieren.
-- **Tech-Stack ist offen.** Richtung: installierbare Offline-Web-App (PWA).
-  Die Entscheidung fällt im Konzept und wird als ADR in `decisions/` notiert.
+- **Tech-Stack:** PWA aus reinem HTML/CSS/JS, ohne Abhängigkeiten und ohne
+  Build (ADR 001). Code in `src/`, Tests in `tests/` (`npm test`).
+- Wenn eine App-Datei geändert wird: `VERSION` in `sw.js` erhöhen, sonst
+  laden installierte Apps die alte Fassung.
 
 ## Mitwirkende
 
@@ -44,11 +46,13 @@ Sparringspartner und Umsetzer. Spätere Nutzer: Olivers Freunde.
 
 ## Aktueller Fokus (Stand: 2026-12-04)
 
-1. Konzept ausarbeiten (`/konzept`): Funktionen, Datenmodell, Tech-Stack.
-2. Danach ersten Bauauftrag formulieren (`/prompt`).
+1. Version 1 im Alltag testen und Feedback von Oliver einarbeiten.
+2. GitHub Pages aktivieren, damit Freunde die App per Link installieren können.
 
 ## Dokument-Index
 
+- `src/` — App-Code: `progression.js` (6–9-Regel), `store.js` (Daten, Plan), `app.js` (Oberfläche)
+- `tests/` — Tests der Logik
 - `produkt/` — was die App kann: Progression, Trainingstag, Planung, Rückblick, Übungen
 - `design/` — wie sie aussieht und sich anfühlt
 - `decisions/` — getroffene Entscheidungen (ADRs)

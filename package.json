@@ -1,0 +1,10 @@
+{
+  "name": "trainingsplan",
+  "private": true,
+  "type": "module",
+  "description": "Offline-Trainings-App für Progressive Overload (6–9-Doppelprogression)",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "python3 -m http.server 8080"
+  }
+}

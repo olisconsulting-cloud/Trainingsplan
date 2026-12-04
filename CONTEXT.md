@@ -52,4 +52,8 @@ Tipp geloggt.
 
 ## Aktueller Stand
 
-Tag 1 — Gerüst steht. Noch kein Konzept, kein Code. Tech-Stack offen.
+Version 1 steht (2026-12-04): Heute-Ansicht mit Wochenleiste, Fokus-Ansicht
+pro Übung mit Ein-Tipp-Loggen, Wochenplan mit Verschieben und Auslassen,
+spontane Übungen, Rückblick mit Kalender, Sätzen pro Woche und Kraftverlauf
+pro Übung, Sicherung als Datei. Läuft offline. Noch nicht im Gym getestet.
+/konzept wurde bewusst übersprungen; Entscheidungen stehen in ADR 001–003.

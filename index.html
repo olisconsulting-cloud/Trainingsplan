@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trainingsplan</title>
+  <meta name="description" content="Trainingsplan für Progressive Overload – offline, ohne Konto.">
+  <meta name="theme-color" content="#1d2023">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Training">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <main id="app" tabindex="-1"></main>
+  <nav id="tabs" class="tabs" aria-label="Bereiche">
+    <a href="#/heute" data-tab="heute">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Heute</span>
+    </a>
+    <a href="#/plan" data-tab="plan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span>Plan</span>
+    </a>
+    <a href="#/rueckblick" data-tab="rueckblick">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16v-4M11 16V8.5M15.5 16v-6M20 16V5"/></svg>
+      <span>Rückblick</span>
+    </a>
+    <a href="#/uebungen" data-tab="uebungen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19M6 8v8M18 8v8M3.5 9.5v5M20.5 9.5v5"/></svg>
+      <span>Übungen</span>
+    </a>
+  </nav>
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
