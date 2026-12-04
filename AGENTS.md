@@ -47,7 +47,7 @@ Sparringspartner und Umsetzer. Spätere Nutzer: Olivers Freunde.
 ## Aktueller Fokus (Stand: 2026-12-04)
 
 1. Version 1 im Alltag testen und Feedback von Oliver einarbeiten.
-2. GitHub Pages aktivieren, damit Freunde die App per Link installieren können.
+2. Live: https://olisconsulting-cloud.github.io/Trainingsplan/ — Update mit `git push origin main:gh-pages`.
 
 ## Dokument-Index
 

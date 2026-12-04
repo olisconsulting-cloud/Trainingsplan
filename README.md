@@ -18,10 +18,12 @@ Sicherung: im Tab **Übungen** unter „Deine Daten" eine Datei speichern.
 
 ## Veröffentlichen (GitHub Pages)
 
-Einmalig im Repo auf GitHub: **Settings → Pages → Build and deployment →
-Source: Deploy from a branch → Branch: `main`, Ordner `/ (root)` → Save**.
-Nach ein bis zwei Minuten läuft die App unter
-`https://olisconsulting-cloud.github.io/Trainingsplan/`.
+Die App läuft unter **https://olisconsulting-cloud.github.io/Trainingsplan/**.
+GitHub Pages liefert den Branch `gh-pages` aus. Ein Update geht live mit:
+
+```bash
+git push origin main:gh-pages
+```
 
 ## Setup für Entwicklung
 
