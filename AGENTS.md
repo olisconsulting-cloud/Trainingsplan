@@ -1,0 +1,62 @@
+# Trainingsplan — Offline-Trainings-App für Progressive Overload
+
+@CONTEXT.md
+@REFERENCES.md
+
+Die `@`-Zeilen sind zugleich Claude-Code-Imports; andere Tools folgen
+der Klartext-Anweisung: CONTEXT.md und REFERENCES.md mitlesen.
+
+Eine Trainings-App fürs Handy, die Oliver für sich selbst baut: Training
+planen, loggen, abhaken und den Kraftfortschritt sehen. Sie läuft ohne
+Internet und soll so gut werden, dass er sie an Freunde weitergibt.
+
+## Projektverständnis
+
+- **Kernlogik Doppelprogression:** Wiederholungsbereich 6–9. Erst steigen die
+  Wiederholungen von 6 auf 9. Sind 9 geschafft, steigt das Gewicht und die
+  Wiederholungen fallen auf 6 zurück. Die App berechnet die nächste
+  Zielvorgabe selbst.
+- **Offline zuerst:** keine Internetverbindung nötig, kein Konto, keine
+  Cloud. Die Daten liegen auf dem Gerät.
+- **Selbst einstellbar:** Übungen, Zielsätze, Trainingstage und alle Daten
+  legt der Nutzer selbst fest. Die App gibt keinen Plan vor.
+- **Weitergabe an Freunde:** Die App muss ohne Erklärung und ohne Olivers
+  Daten bei jemand anderem funktionieren.
+- **Tech-Stack ist offen.** Richtung: installierbare Offline-Web-App (PWA).
+  Die Entscheidung fällt im Konzept und wird als ADR in `decisions/` notiert.
+
+## Mitwirkende
+
+Oliver (Auftraggeber, einziger Erstnutzer, entscheidet) + Claude als
+Sparringspartner und Umsetzer. Spätere Nutzer: Olivers Freunde.
+
+## Arbeitsweise
+
+- Sprache: Deutsch, einfache Wörter. Oliver ist kein Entwickler — technische
+  Begriffe beim ersten Auftreten in einem Halbsatz erklären.
+- Oliver diktiert oft per Spracheingabe. Unklare Wörter erst als Verhörer
+  prüfen, dann nachfragen.
+- Wenn eine Entscheidung den Tech-Stack, das Datenmodell oder die
+  Progressionsregel ändert: vorher fragen und als ADR in `decisions/` notieren.
+- Wenn eine Ansicht gebaut oder geändert wird: auf Handy-Breite (390 px)
+  ansehen, bevor sie als fertig gilt.
+- CONTEXT.md ist Living-Doc — wenn `last_updated` >30 Tage: "Aktueller Stand" review. <!-- spark:living-doc -->
+
+## Aktueller Fokus (Stand: 2026-12-04)
+
+1. Konzept ausarbeiten (`/konzept`): Funktionen, Datenmodell, Tech-Stack.
+2. Danach ersten Bauauftrag formulieren (`/prompt`).
+
+## Dokument-Index
+
+- `produkt/` — was die App kann: Progression, Trainingstag, Planung, Rückblick, Übungen
+- `design/` — wie sie aussieht und sich anfühlt
+- `decisions/` — getroffene Entscheidungen (ADRs)
+
+Craft-Principles: siehe `decisions/000-craft-principles.md` — bei Konflikt mit einer Säule: Entscheidung anpassen, nicht Säulen. <!-- spark:craft -->
+
+## IMPORTANT — Critical Rules
+
+- Trainingsdaten des Nutzers nie löschen oder überschreiben, ohne dass er es
+  ausdrücklich bestätigt — sie sind der ganze Wert der App.
+- Keine Funktion darf eine Internetverbindung voraussetzen.
