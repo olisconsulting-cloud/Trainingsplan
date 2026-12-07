@@ -68,3 +68,24 @@ test('geschätzte Maximalkraft steigt mit Wiederholungen', () => {
   assert.ok(e1rm(60, 8) > e1rm(60, 7));
   assert.equal(e1rm(60, 0), 0);
 });
+
+test('Einstieg mit eigenen Wiederholungen (startReps), auf den Bereich begrenzt', () => {
+  assert.equal(nextTarget({ ...ex, startReps: 7 }, null).reps, 7);
+  assert.equal(nextTarget({ ...ex, startReps: 10 }, null).reps, 9);
+});
+
+test('Körpergewicht: bei 9 kommt Zusatzgewicht dazu', () => {
+  const dips = { ...ex, startWeight: 0 };
+  assert.deepEqual([nextTarget(dips, null).weight, nextTarget(dips, null).reps], [0, 6]);
+  const t = nextTarget(dips, sets(0, 9, 9, 9));
+  assert.deepEqual([t.weight, t.reps, t.kind], [2.5, 6, 'up']);
+});
+
+test('Zeit-Übung: 5 Sekunden mehr, an der oberen Grenze halten', () => {
+  const hold = { sets: 3, repMin: 20, repMax: 40, repStep: 5, startWeight: 0, step: 0, unit: 'sec' };
+  assert.equal(nextTarget(hold, null).reps, 20);
+  assert.equal(nextTarget(hold, sets(0, 20, 22, 21)).reps, 25);
+  assert.equal(nextTarget(hold, sets(0, 38, 38, 38)).reps, 40);
+  const t = nextTarget(hold, sets(0, 40, 41, 40));
+  assert.deepEqual([t.weight, t.reps, t.kind], [0, 40, 'top']);
+});

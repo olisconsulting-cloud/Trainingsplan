@@ -24,18 +24,24 @@ export function evaluate(sets) {
  * @param ex       Übung mit sets, repMin, repMax, startWeight, step
  * @param lastSets Sätze des letzten Durchgangs ([{weight, reps}]) oder null
  * @returns {weight, reps, kind, last}
- *   kind: 'start' (erstes Mal) | 'up' (Gewicht hoch) | 'reps' (mehr Wdh.) | 'hold' (wiederholen)
+ *   kind: 'start' (erstes Mal) | 'up' (Gewicht hoch) | 'reps' (mehr Wdh./Sekunden)
+ *         | 'hold' (wiederholen) | 'top' (obere Grenze, keine Steigerung eingestellt)
+ * Optional: ex.repStep (Schritt, Standard 1), ex.startReps (Einstieg), ex.unit 'sec' für Zeit.
  */
 export function nextTarget(ex, lastSets) {
   const last = evaluate(lastSets);
+  const inc = ex.repStep || 1;
   if (!last) {
-    return { weight: round(ex.startWeight), reps: ex.repMin, kind: 'start', last: null };
+    const reps = clamp(ex.startReps ?? ex.repMin, ex.repMin, ex.repMax);
+    return { weight: round(ex.startWeight), reps, kind: 'start', last: null };
   }
   const complete = last.count >= ex.sets;
   if (complete && last.reps >= ex.repMax) {
+    // Ohne Steigerung (z. B. Halteübung ohne Zusatzgewicht) bleibt das Ziel an der oberen Grenze.
+    if (!(ex.step > 0)) return { weight: round(last.weight), reps: ex.repMax, kind: 'top', last };
     return { weight: round(last.weight + ex.step), reps: ex.repMin, kind: 'up', last };
   }
-  const reps = clamp(complete ? last.reps + 1 : last.reps, ex.repMin, ex.repMax);
+  const reps = clamp(complete ? last.reps + inc : last.reps, ex.repMin, ex.repMax);
   return { weight: round(last.weight), reps, kind: reps > last.reps ? 'reps' : 'hold', last };
 }
 

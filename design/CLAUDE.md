@@ -12,11 +12,17 @@ Richtung: geerdet, elegant, Athletic Luxury, Premium Minimalistic.
 - **Abhak- und Fortschritts-Momente** — Abhaken und Rückblick sollen sich
   nach Belohnung anfühlen: hochwertig und zurückhaltend, nicht laut.
 
-## Nächste Schritte
+## Umsetzung (Stand 2026-12-07)
 
-Im Konzept entstehen Farbwelt, Schriftwahl und die Kern-Ansichten (Heute,
-Übung im Fokus, Woche, Rückblick). Danach ein Design-System als Grundlage
-für den Bau.
+Alle Werte stehen als Variablen oben in `src/styles.css`.
+
+- Farben: Eisen `#16181b` als Grund, Kreide `#f1eee7` für Schrift, Messing
+  `#cdac6c` als einziger Akzent, für Flächen als Verlauf (`--brass-grad`).
+- Schrift: Archivo (variabel), Zahlen und Titel breit gesetzt (112–125 %).
+- Tiefe: Licht von oben. Flächen haben eine helle Oberkante (`--hair`) und
+  einen weichen Schatten (`--lift`); Messing-Knöpfe leuchten nach (`--glow`).
+- Bewegung: ein Auftritt pro Ansichtswechsel (`main.enter`), dazu Antworten
+  auf Tippen (Scheibe füllt sich, Ring zeichnet sich). Sonst nichts.
 
 ## Regeln für diesen Bereich
 

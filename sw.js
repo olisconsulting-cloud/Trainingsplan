@@ -1,6 +1,6 @@
 // Service Worker: legt alle Dateien der App im Gerät ab, damit sie ohne Internet startet.
 // Bei jeder Änderung an einer Datei VERSION erhöhen, sonst sehen Nutzer die alte Fassung.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `trainingsplan-${VERSION}`;
 const FILES = [
   './',
@@ -12,6 +12,7 @@ const FILES = [
   './src/progression.js',
   './src/dates.js',
   './src/ui.js',
+  './src/presets.js',
   './assets/fonts/archivo.woff2',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

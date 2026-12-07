@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-04
+last_updated: 2026-12-07
 review_after_days: 30
 ---
 
@@ -52,8 +52,10 @@ Tipp geloggt.
 
 ## Aktueller Stand
 
-Version 1 steht (2026-12-04): Heute-Ansicht mit Wochenleiste, Fokus-Ansicht
-pro Übung mit Ein-Tipp-Loggen, Wochenplan mit Verschieben und Auslassen,
-spontane Übungen, Rückblick mit Kalender, Sätzen pro Woche und Kraftverlauf
-pro Übung, Sicherung als Datei. Läuft offline. Noch nicht im Gym getestet.
-/konzept wurde bewusst übersprungen; Entscheidungen stehen in ADR 001–003.
+Version 2 ist live (2026-12-07) unter
+https://olisconsulting-cloud.github.io/Trainingsplan/. Neu: überarbeitetes
+Design (Eisen, Kreide, Messing mit Tiefe und Licht von oben, schwebende
+Tab-Leiste, Sätze als Hantelscheiben), Übungen mit Körpergewicht und auf Zeit
+mit Timer (ADR 004), Olivers fünf Übungen als Vorlage per Link `?plan=oliver`.
+Noch nicht im Gym getestet; ein Wochenplan mit Trainingstagen fehlt noch,
+weil Oliver seine Tage noch nicht genannt hat.
