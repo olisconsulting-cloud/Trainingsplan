@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-07
+last_updated: 2026-12-08
 review_after_days: 30
 ---
 
@@ -52,10 +52,14 @@ Tipp geloggt.
 
 ## Aktueller Stand
 
-Version 2 ist live (2026-12-07) unter
-https://olisconsulting-cloud.github.io/Trainingsplan/. Neu: überarbeitetes
-Design (Eisen, Kreide, Messing mit Tiefe und Licht von oben, schwebende
-Tab-Leiste, Sätze als Hantelscheiben), Übungen mit Körpergewicht und auf Zeit
-mit Timer (ADR 004), Olivers fünf Übungen als Vorlage per Link `?plan=oliver`.
-Noch nicht im Gym getestet; ein Wochenplan mit Trainingstagen fehlt noch,
-weil Oliver seine Tage noch nicht genannt hat.
+Version 3 ist live (2026-12-08) unter
+https://olisconsulting-cloud.github.io/Trainingsplan/. Neu: Leitidee „Jeder
+Satz ist eine Scheibe" – jeder geloggte Satz liegt als Messing-Scheibe auf dem
+Stapel seines Tages (Heute-Leiste und Rückblick). Der Rückblick zeigt jede
+Woche zum Durchblättern, Sätze pro Übung, ein Tagebuch (was wann gemacht
+wurde, auch Spontanes) und einen Monatskalender mit Satz-Zahlen. Geloggte
+Sätze zählen immer, auch ohne „Training beenden". Bewegung: Scheiben fallen
+auf den Stapel, Zahlen zählen hoch, Diagramme zeichnen sich, weiche Übergänge.
+Aus Version 2: Körpergewicht- und Zeit-Übungen (ADR 004), Olivers Vorlage per
+Link `?plan=oliver`. Noch nicht im Gym getestet; ein Wochenplan fehlt noch,
+weil Oliver seine Trainingstage noch nicht genannt hat.

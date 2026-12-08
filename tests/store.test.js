@@ -85,3 +85,11 @@ test('Import: fremde Daten werden abgelehnt', () => {
   assert.throws(() => normalize({ foo: 1 }));
   assert.ok(normalize({ exercises: [], sessions: [] }).workouts);
 });
+
+test('geloggte Sätze ohne Abschluss gelten am nächsten Tag als erledigt', () => {
+  const s = setup();
+  const x = spontaneousSession(s, TUE);
+  entryFor(x, 'bank').sets.push({ weight: 60, reps: 6 });
+  assert.equal(sessionsOn(s, TUE, TUE)[0].state, 'active');
+  assert.equal(sessionsOn(s, TUE, WED)[0].state, 'done');
+});

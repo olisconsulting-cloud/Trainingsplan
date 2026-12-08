@@ -41,7 +41,7 @@ export function range(from, to) {
 
 export const DAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 export const DAY_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+export const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 const MONTHS_SHORT = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sep.', 'Okt.', 'Nov.', 'Dez.'];
 
 export function longDate(s) {
@@ -59,4 +59,31 @@ export function relDay(s, ref = today()) {
   if (s === addDays(ref, -1)) return 'Gestern';
   if (s === addDays(ref, 1)) return 'Morgen';
   return `${DAY_SHORT[weekday(s)]}, ${shortDate(s)}`;
+}
+
+export function monthStart(s) {
+  return `${s.slice(0, 8)}01`;
+}
+
+export function addMonths(s, n) {
+  const d = parse(monthStart(s));
+  d.setMonth(d.getMonth() + n);
+  return iso(d);
+}
+
+export function daysInMonth(s) {
+  const d = parse(monthStart(s));
+  return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+}
+
+export function monthLabel(s) {
+  const d = parse(s);
+  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** „7.–13. Dez.“ oder „30. Nov. – 6. Dez.“ */
+export function weekRange(s) {
+  const a = weekStart(s), b = addDays(a, 6);
+  if (a.slice(0, 7) === b.slice(0, 7)) return `${parse(a).getDate()}.–${shortDate(b)}`;
+  return `${shortDate(a)} – ${shortDate(b)}`;
 }

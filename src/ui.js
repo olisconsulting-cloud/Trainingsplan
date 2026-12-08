@@ -48,7 +48,7 @@ export function weeklyBars(weeks, labels) {
   weeks.forEach((w, i) => {
     const x = pad.l + i * bw + bw * 0.2, wd = bw * 0.6;
     if (w.setsTarget > 0) out += `<rect class="bar-target" x="${x}" y="${y(w.setsTarget)}" width="${wd}" height="${y(0) - y(w.setsTarget)}" rx="4"/>`;
-    if (w.setsDone > 0) out += `<rect class="bar-done" x="${x}" y="${y(w.setsDone)}" width="${wd}" height="${y(0) - y(w.setsDone)}" rx="4"/>`;
+    if (w.setsDone > 0) out += `<rect class="bar-done" style="--i:${i}" x="${x}" y="${y(w.setsDone)}" width="${wd}" height="${y(0) - y(w.setsDone)}" rx="4"/>`;
     if (labels[i]) out += `<text x="${x + wd / 2}" y="${H - 6}" text-anchor="middle">${esc(labels[i])}</text>`;
   });
   return out + '</svg>';
@@ -76,7 +76,7 @@ export function lineChart(points) {
   if (points.length > 1) {
     const d = smooth(pts);
     out += `<path class="area" d="${d} L${x(points.length - 1)},${y(lo)} L${x(0)},${y(lo)} Z"/>`;
-    out += `<path class="line" d="${d}"/>`;
+    out += `<path class="line" pathLength="1" d="${d}"/>`;
   }
   const few = points.length <= 16;
   pts.forEach(([px, py], i) => {

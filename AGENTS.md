@@ -44,9 +44,9 @@ Sparringspartner und Umsetzer. Spätere Nutzer: Olivers Freunde.
   ansehen, bevor sie als fertig gilt.
 - CONTEXT.md ist Living-Doc — wenn `last_updated` >30 Tage: "Aktueller Stand" review. <!-- spark:living-doc -->
 
-## Aktueller Fokus (Stand: 2026-12-07)
+## Aktueller Fokus (Stand: 2026-12-08)
 
-1. Version 2 im Gym testen und Feedback von Oliver einarbeiten; Wochenplan mit ihm festlegen.
+1. Version 3 im Gym testen und Feedback von Oliver einarbeiten; Wochenplan mit ihm festlegen.
 2. Live: https://olisconsulting-cloud.github.io/Trainingsplan/ — Update mit `git push origin main:gh-pages`.
 
 ## Dokument-Index

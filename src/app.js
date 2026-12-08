@@ -1,19 +1,26 @@
 // Trainingsplan — Oberfläche: Router, Ansichten, Aktionen.
 
-import { today, addDays, weekday, weekStart, longDate, shortDate, relDay, parse, DAY_SHORT, DAY_LONG } from './dates.js';
+import {
+  today, addDays, weekday, weekStart, longDate, shortDate, relDay, parse, DAY_SHORT, DAY_LONG,
+  monthStart, addMonths, daysInMonth, monthLabel, weekRange,
+} from './dates.js';
 import { evaluate, bestE1rm } from './progression.js';
 import {
   load, save, emptyState, normalize, uid,
   exerciseById, workoutById, activeExercises,
   sessionsOn, sessionExerciseIds, sessionTitle, materialize, findSession,
   moveSession, skipSession, spontaneousSession, entryFor,
-  historyOf, targetFor, weekStats, lastWeeks, daysBetween, dayMark,
+  historyOf, targetFor, weekStats, lastWeeks, dayMark,
 } from './store.js';
 import { esc, kg, parseNum, icon, weeklyBars, lineChart, sparkline, countUp } from './ui.js';
 import { PRESETS } from './presets.js';
 
 let S = load();
-const ui = { day: today(), draft: null, newPlate: null, wdraft: null, lastRoute: '', timer: null };
+const ui = {
+  day: today(), draft: null, newPlate: null, wdraft: null, lastRoute: '', timer: null,
+  rWeek: weekStart(today()), rMonth: monthStart(today()), replay: false, vt: null,
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 const $app = document.getElementById('app');
 const $sheet = document.getElementById('sheet-root');
@@ -56,16 +63,25 @@ function render() {
   const focus = r.name === 'fokus' || r.name === 'fertig';
   document.body.classList.toggle('focus-mode', focus);
   const tab = { verlauf: 'rueckblick' }[r.name] || r.name;
-  document.querySelectorAll('#tabs a').forEach((a) => {
-    if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  document.querySelectorAll('#tabs a').forEach((a, i) => {
+    if (a.dataset.tab === tab) {
+      a.setAttribute('aria-current', 'page');
+      a.parentElement.style.setProperty('--i', i);
+    } else a.removeAttribute('aria-current');
   });
 
   const views = { heute: viewToday, plan: viewPlan, rueckblick: viewReview, uebungen: viewExercises, fokus: viewFocus, fertig: viewFinish, verlauf: viewHistory };
   $app.innerHTML = (views[r.name] || viewToday)(r.a, r.b);
 
   // Auftritt nur beim Wechsel der Ansicht, nicht bei jedem Abhaken.
-  $app.classList.remove('enter');
+  $app.classList.remove('enter', 'replay');
+  if (ui.replay) {
+    // Gleiche Ansicht, neue Woche: Stapel und Zahlen treten noch einmal auf.
+    ui.replay = false;
+    void $app.offsetWidth;
+    $app.classList.add('replay');
+    countUp($app.querySelector('.wk') || $app);
+  }
   if (key !== ui.lastRoute) {
     void $app.offsetWidth;
     $app.classList.add('enter');
@@ -184,6 +200,31 @@ function scoreInfo(ex, hist) {
   return ['Geschätzte Maximalkraft', 'In kg, berechnet aus Gewicht und Wiederholungen. Die Linie steigt, wenn du mehr Wiederholungen oder mehr Gewicht schaffst.'];
 }
 
+/** Sätze eines Tages: gemacht und geplant. Jeder Satz ist eine Scheibe. */
+function dayLoad(sessions) {
+  let done = 0, target = 0;
+  for (const x of sessions) {
+    for (const id of sessionExerciseIds(S, x)) {
+      const n = setsDone(x, id).length;
+      done += n;
+      target += x.workoutId && x.state !== 'skipped' ? Math.max(exerciseById(S, id).sets, n) : n;
+    }
+  }
+  return { done, target, missed: !done && sessions.some((x) => x.state === 'missed') };
+}
+
+/** Scheibenstapel. Bei sehr vielen Sätzen steht eine Scheibe für mehrere. */
+function stack({ done, target, missed }, cap) {
+  const total = Math.max(done, target);
+  if (!total) return '<span class="stack is-empty"></span>';
+  const unit = Math.ceil(total / cap);
+  const on = done ? Math.max(1, Math.round(done / unit)) : 0;
+  const all = Math.max(on, Math.ceil(total / unit));
+  let out = '';
+  for (let i = 0; i < all; i++) out += `<i class="${i < on ? 'on' : 'ghost'}" style="--i:${i}"></i>`;
+  return `<span class="stack${missed ? ' is-missed' : ''}">${out}</span>`;
+}
+
 // ---------- Ansicht: Heute ----------
 
 function viewToday() {
@@ -200,20 +241,20 @@ function viewToday() {
   </header>`;
 
   h += `<div class="week" role="group" aria-label="Diese Woche">${week.days.map(({ date, sessions }) => {
-    const mark = dayMark(sessions);
+    const load = dayLoad(sessions);
     const cls = ['day', date === ref && 'is-today', date === sel && 'is-sel'].filter(Boolean).join(' ');
-    return `<button class="${cls}" data-act="day" data-date="${date}" aria-pressed="${date === sel}" aria-label="${esc(longDate(date))}">
+    return `<button class="${cls}" data-act="day" data-date="${date}" aria-pressed="${date === sel}" aria-label="${esc(longDate(date))}${load.done ? `, ${load.done} Sätze` : ''}" style="--d:${weekday(date)}">
       <span class="d-name">${DAY_SHORT[weekday(date)]}</span>
       <span class="d-num">${parse(date).getDate()}</span>
-      <span class="mark ${mark}">${mark === 'done' ? icon.check : ''}</span>
+      ${stack(load, 6)}
     </button>`;
   }).join('')}</div>`;
 
   const pct = week.setsTarget ? Math.min(100, (week.setsDone / week.setsTarget) * 100) : 0;
   const segs = Array.from({ length: Math.max(week.planned, 1) }, (_, i) => `<i class="${i < week.done ? 'on' : ''}"></i>`).join('');
   h += `<div class="duo">
-    <div class="tile"><div class="tile-num">${week.setsDone}<small> / ${week.setsTarget}</small></div><div class="tile-label">Sätze diese Woche</div><div class="bar"><i style="width:${pct}%"></i></div></div>
-    <div class="tile"><div class="tile-num">${week.done}<small> / ${week.planned}</small></div><div class="tile-label">Trainings erledigt</div><div class="segs">${segs}</div></div>
+    <div class="tile"><div class="tile-num"><span data-count="${week.setsDone}">${week.setsDone}</span><small> / ${week.setsTarget}</small></div><div class="tile-label">Sätze diese Woche</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="tile"><div class="tile-num"><span data-count="${week.done}">${week.done}</span><small> / ${week.planned}</small></div><div class="tile-label">Trainings erledigt</div><div class="segs">${segs}</div></div>
   </div>`;
 
   if (!S.workouts.some((w) => !w.archived)) {
@@ -272,7 +313,7 @@ function sessionCard(x, ref) {
     }
     const pips = Array.from({ length: Math.max(ex.sets, done.length) }, (_, i) => `<i class="${i < done.length ? 'on' : ''}"></i>`).join('');
     return `<li><button class="ex-row${finished ? ' is-done' : ''}" data-act="open" data-s="${esc(x.id)}" data-e="${esc(id)}">
-      <span class="ex-name">${esc(ex.name)}</span>${right}
+      <span class="ex-name"${ui.vt === id ? ' style="view-transition-name:exname"' : ''}>${esc(ex.name)}</span>${right}
       <span class="ex-sub${up ? ' up' : ''}">${esc(sub)}</span><span class="pips">${pips}</span>
     </button></li>`;
   }).join('');
@@ -446,6 +487,7 @@ function viewFinish(sid) {
     <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
       <defs><linearGradient id="ringg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ecd6a4"/><stop offset="1" stop-color="#ab8b53"/></linearGradient></defs>
       <circle class="track" cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" transform="rotate(-90 60 60)"/><path d="M41 61l13 13 26-28"/>
+      <g class="rays">${Array.from({ length: 12 }, (_, i) => `<line x1="60" y1="-2" x2="60" y2="-10" transform="rotate(${i * 30} 60 60)" style="--i:${i}"/>`).join('')}</g>
     </svg>
     <h1 class="title">Training erledigt</h1>
     <p class="subtitle">${esc(sessionTitle(S, x))}, ${esc(inlineDay(x.date))}.${week.planned ? ` Diese Woche ${week.done} von ${week.planned} Trainings.` : ''}</p>
@@ -507,9 +549,98 @@ function viewPlan() {
 
 function viewReview() {
   const ref = today();
-  const week = weekStats(S, ref, ref);
+  const thisWeek = weekStart(ref);
+  const wk = ui.rWeek > thisWeek ? thisWeek : ui.rWeek;
+  const week = weekStats(S, wk, ref);
   const weeks = lastWeeks(S, 12, ref);
+  const isNow = wk === thisWeek;
+  const wkTitle = isNow ? 'Diese Woche' : wk === addDays(thisWeek, -7) ? 'Letzte Woche' : weekRange(wk);
 
+  let h = `<header><h1 class="title">Rückblick</h1><p class="subtitle">Jeder Satz ist eine Scheibe. Hier siehst du, was du aufgelegt hast.</p></header>`;
+
+  // --- Die Woche als Scheibenstapel ---
+  const loads = week.days.map((d) => ({ ...d, load: dayLoad(d.sessions) }));
+  const trainedDays = loads.filter((d) => d.load.done).length;
+  h += `<section class="wk panel">
+    <div class="wk-head">
+      <button class="round" data-act="rweek" data-d="-1" aria-label="Woche davor">${icon.back}</button>
+      <div class="wk-title"><b>${esc(wkTitle)}</b><span>${esc(weekRange(wk))}</span></div>
+      <button class="round flip" data-act="rweek" data-d="1" aria-label="Woche danach"${isNow ? ' disabled' : ''}>${icon.back}</button>
+    </div>
+    <div class="wk-hero">
+      <div class="wk-num"><span data-count="${week.setsDone}">${week.setsDone}</span></div>
+      <div class="wk-cap"><b>${week.setsDone === 1 ? 'Satz' : 'Sätze'}</b>${week.setsTarget > week.setsDone ? `von ${week.setsTarget} geplant` : week.setsDone ? 'alles geschafft' : 'noch nichts aufgelegt'}<br>${trainedDays} ${trainedDays === 1 ? 'Tag' : 'Tage'} trainiert${week.planned ? ` · ${week.done} von ${week.planned} Trainings` : ''}</div>
+    </div>
+    <div class="wk-cols">${loads.map(({ date, load }) => `
+      <button class="wk-col${date === ref ? ' is-today' : ''}${date > ref ? ' is-future' : ''}" data-act="goto-day" data-date="${date}" style="--d:${weekday(date)}" aria-label="${esc(longDate(date))}, ${load.done} Sätze">
+        <span class="wk-n">${load.done || ''}</span>
+        ${stack(load, 16)}
+        <span class="wk-d">${DAY_SHORT[weekday(date)]}</span>
+      </button>`).join('')}</div>
+  </section>`;
+
+  // --- Sätze pro Übung in dieser Woche ---
+  const per = new Map();
+  for (const d of week.days) for (const x of d.sessions) for (const id of sessionExerciseIds(S, x)) {
+    const n = setsDone(x, id).length;
+    const row = per.get(id) || { done: 0, target: 0 };
+    row.done += n;
+    row.target += x.workoutId && x.state !== 'skipped' ? Math.max(exerciseById(S, id).sets, n) : n;
+    per.set(id, row);
+  }
+  const perRows = [...per].filter(([, r]) => r.done || r.target).sort((a, b) => b[1].done - a[1].done);
+  if (perRows.length) {
+    h += `<section class="section"><h2 class="h2">Sätze pro Übung</h2><div class="panel xbars">${perRows.map(([id, r], i) => {
+      const ex = exerciseById(S, id);
+      const pct = r.target ? Math.min(100, (r.done / r.target) * 100) : 0;
+      return `<div class="xbar" style="--i:${i}"><span class="xbar-name">${esc(ex.name)}</span><span class="xbar-num"><b>${r.done}</b>${r.target > r.done ? ` / ${r.target}` : ''}</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    }).join('')}</div></section>`;
+  }
+
+  // --- Tagebuch der Woche ---
+  const diary = loads.filter((d) => d.sessions.length).map(({ date, sessions, load }) => {
+    const blocks = sessions.map((x) => {
+      const lines = sessionExerciseIds(S, x).map((id) => {
+        const sets = setsDone(x, id);
+        if (!sets.length) return '';
+        const ex = exerciseById(S, id);
+        return `<div class="log-line"><span>${esc(ex.name)}</span><span>${esc(setsLine(ex, sets))}</span></div>`;
+      }).join('');
+      return `<div class="log-sess"><div class="log-title">${esc(sessionTitle(S, x))}<span class="state s-${x.state}">${esc(stateText(x))}</span></div>${lines}</div>`;
+    }).join('');
+    return `<button class="log-day${load.done ? '' : ' is-quiet'}" data-act="goto-day" data-date="${date}">
+      <span class="log-date"><b>${DAY_SHORT[weekday(date)]}</b>${parse(date).getDate()}.</span>
+      <span class="log-body">${blocks}</span>
+      <span class="log-n">${load.done ? `<b>${load.done}</b>${load.done === 1 ? 'Satz' : 'Sätze'}` : ''}</span>
+    </button>`;
+  }).join('');
+  h += `<section class="section"><h2 class="h2">Tagebuch</h2>${diary ? `<div class="log">${diary}</div>` : '<p class="muted small">In dieser Woche ist nichts eingetragen.</p>'}</section>`;
+
+  // --- Monatskalender ---
+  const m0 = ui.rMonth;
+  const lead = weekday(m0);
+  let cells = '<i></i>'.repeat(lead);
+  for (let i = 0; i < daysInMonth(m0); i++) {
+    const date = addDays(m0, i);
+    const sessions = sessionsOn(S, date, ref);
+    const load = dayLoad(sessions);
+    const mark = load.done ? 'done' : dayMark(sessions);
+    const cls = ['cal-day', mark, date === ref && 'is-today', weekStart(date) === wk && 'in-week', date > ref && 'is-future'].filter(Boolean).join(' ');
+    cells += `<button class="${cls}" data-act="rpick" data-date="${date}" style="--i:${i}" aria-label="${esc(longDate(date))}${load.done ? `, ${load.done} Sätze` : ''}"${date > ref ? ' disabled' : ''}><span>${i + 1}</span><small>${load.done || ''}</small></button>`;
+  }
+  h += `<section class="section"><h2 class="h2">Kalender</h2><div class="panel cal">
+    <div class="wk-head">
+      <button class="round" data-act="rmonth" data-d="-1" aria-label="Monat davor">${icon.back}</button>
+      <div class="wk-title"><b>${esc(monthLabel(m0))}</b></div>
+      <button class="round flip" data-act="rmonth" data-d="1" aria-label="Monat danach"${m0 >= monthStart(ref) ? ' disabled' : ''}>${icon.back}</button>
+    </div>
+    <div class="cal-grid cal-names">${DAY_SHORT.map((d) => `<em>${d}</em>`).join('')}</div>
+    <div class="cal-grid">${cells}</div>
+    <div class="legend"><span><i style="background:var(--brass)"></i>Trainiert, mit Zahl der Sätze</span><span><i style="box-shadow:inset 0 0 0 1.4px var(--steel-2)"></i>Verpasst</span></div>
+    <p class="muted small chart-note">Tippe auf einen Tag, um seine Woche oben zu sehen.</p>
+  </div></section>`;
+
+  // --- Der lange Blick: 12 Wochen ---
   let planned = 0, done = 0;
   for (const w of weeks) for (const d of w.days) for (const x of d.sessions) {
     if (d.date > ref || !x.workoutId) continue;
@@ -518,33 +649,19 @@ function viewReview() {
   }
   let streak = 0;
   for (let i = weeks.length - 1; i >= 0; i--) {
-    const any = weeks[i].days.some((d) => d.sessions.some((x) => x.state === 'done'));
+    const any = weeks[i].days.some((d) => d.sessions.some((x) => x.entries.some((e) => e.sets.some((st) => st.reps > 0))));
     if (any) streak++;
     else if (i === weeks.length - 1) continue;
     else break;
   }
-
-  const tile = (num, of, label) => `<div class="tile"><div class="tile-num">${num}${of != null ? `<small> / ${of}</small>` : ''}</div><div class="tile-label">${label}</div></div>`;
-  let h = `<header><h1 class="title">Rückblick</h1><p class="subtitle">Wo du stehst und wie du hierhin gekommen bist.</p></header>
-  <div class="kpis">
-    ${tile(week.done, week.planned, 'Trainings diese Woche')}
-    ${tile(week.setsDone, week.setsTarget, 'Sätze diese Woche')}
-    ${tile(done, planned, 'Geplante Trainings erledigt, 12 Wochen')}
-    ${tile(streak, null, `${streak === 1 ? 'Woche' : 'Wochen'} am Stück trainiert`)}
-  </div>`;
-
-  const start = addDays(weekStart(ref), -77);
-  const cells = daysBetween(S, start, addDays(weekStart(ref), 6), ref).map(({ date, mark }) => {
-    const cls = [date > ref && mark === 'rest' ? 'future' : mark, date === ref && 'today'].filter(Boolean).join(' ');
-    return `<i class="${cls}"></i>`;
-  }).join('');
-  h += `<section class="section"><h2 class="h2">Trainingstage, letzte 12 Wochen</h2><div class="panel">
-    <div class="heat" role="img" aria-label="Kalender der Trainingstage">${cells}</div>
-    <div class="legend"><span><i style="background:var(--brass)"></i>Trainiert</span><span><i style="box-shadow:inset 0 0 0 1.4px var(--steel-2)"></i>Verpasst</span><span><i style="background:rgba(255,255,255,.13)"></i>Geplant</span></div>
-  </div></section>`;
-
+  const total12 = weeks.reduce((n, w) => n + w.setsDone, 0);
   const labels = weeks.map((w, i) => (i % 3 === 2 || i === weeks.length - 1 ? `${parse(w.days[0].date).getDate()}.${parse(w.days[0].date).getMonth() + 1}.` : ''));
-  h += `<section class="section"><h2 class="h2">Sätze pro Woche</h2><div class="panel">${weeklyBars(weeks, labels)}
+  h += `<section class="section"><h2 class="h2">Die letzten 12 Wochen</h2>
+    <div class="duo" style="margin:0 0 10px">
+      <div class="tile"><div class="tile-num"><span data-count="${streak}">${streak}</span></div><div class="tile-label">${streak === 1 ? 'Woche' : 'Wochen'} am Stück trainiert</div></div>
+      <div class="tile"><div class="tile-num"><span data-count="${done}">${done}</span><small> / ${planned}</small></div><div class="tile-label">geplante Trainings erledigt</div></div>
+    </div>
+    <div class="panel"><div class="panel-cap"><b data-count="${total12}">${total12}</b> Sätze in 12 Wochen</div>${weeklyBars(weeks, labels)}
     <div class="legend"><span><i style="background:var(--brass)"></i>Gemacht</span><span><i style="background:rgba(255,255,255,.13)"></i>Ziel</span></div></div></section>`;
 
   const rows = activeExercises(S).map((ex) => {
@@ -856,6 +973,10 @@ function openExercise(sid, eid) {
     sid = real.id;
   }
   closeSheet();
+  // Der Name der Übung wandert sichtbar von der Liste in den Fokus und zurück.
+  ui.vt = eid;
+  const name = [...document.querySelectorAll('.ex-row')].find((b) => b.dataset.e === eid)?.querySelector('.ex-name');
+  if (name) name.style.viewTransitionName = 'exname';
   go(`#/fokus/${encodeURIComponent(sid)}/${encodeURIComponent(eid)}`);
 }
 
@@ -927,6 +1048,27 @@ const actions = {
   nav: (el) => go(el.dataset.to),
   close: () => closeSheet(),
   day: (el) => { ui.day = el.dataset.date; render(); },
+  'goto-day': (el) => { ui.day = el.dataset.date; go('#/heute'); },
+  rweek(el) {
+    const next = addDays(ui.rWeek, 7 * Number(el.dataset.d));
+    if (next > weekStart(today())) return;
+    ui.rWeek = next;
+    ui.rMonth = monthStart(addDays(next, 3));
+    ui.replay = true;
+    render();
+  },
+  rmonth(el) {
+    const next = addMonths(ui.rMonth, Number(el.dataset.d));
+    if (next > monthStart(today())) return;
+    ui.rMonth = next;
+    render();
+  },
+  rpick(el) {
+    ui.rWeek = weekStart(el.dataset.date);
+    ui.replay = true;
+    render();
+    window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+  },
   open: (el) => openExercise(el.dataset.s, el.dataset.e),
   finish: (el) => finishSession(el.dataset.s),
   log: (el) => logSet(el.dataset.s, el.dataset.e),
@@ -1086,7 +1228,16 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-window.addEventListener('hashchange', () => { closeSheet(); stopTimer(); render(); });
+window.addEventListener('hashchange', () => {
+  closeSheet();
+  stopTimer();
+  // Weicher Übergang zwischen Ansichten, wo der Browser das kann.
+  if (document.startViewTransition && !calm.matches) {
+    const t = document.startViewTransition(() => render());
+    t.ready.catch(() => {});
+    t.finished.catch(() => {});
+  } else render();
+});
 window.addEventListener('storage', (e) => { if (e.key === 'trainingsplan.v1') { S = load(); render(); } });
 
 render();

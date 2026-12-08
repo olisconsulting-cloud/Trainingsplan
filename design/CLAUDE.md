@@ -30,3 +30,11 @@ Alle Werte stehen als Variablen oben in `src/styles.css`.
 - Bedienelemente im Trainings-Ablauf sind mit dem Daumen einhändig erreichbar
   und mindestens 44 px hoch.
 - Akzentfarbe sparsam: höchstens ein Akzent pro Ansicht.
+
+## Leitidee: Jeder Satz ist eine Scheibe
+
+Ein geloggter Satz ist eine Messing-Scheibe auf dem Stapel seines Tages
+(`.stack` in `src/styles.css`, `stack()` in `src/app.js`). Geplante Sätze sind
+blasse Scheiben. Dieses Bild ist das Erkennungszeichen der App und gehört in
+jede Übersicht über Tage. Bewegung nur beim Wechsel der Ansicht oder der
+Woche (`main.enter`, `main.replay`), nie beim einzelnen Abhaken im Weg.

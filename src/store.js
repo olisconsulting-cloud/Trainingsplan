@@ -79,9 +79,11 @@ export function virtualSession(w, date) {
 export function sessionState(x, ref = today()) {
   if (x.status === 'done') return 'done';
   if (x.status === 'skipped') return 'skipped';
-  if (x.date < ref) return 'missed';
-  if (x.entries.some((e) => e.sets.length > 0)) return 'active';
-  return 'planned';
+  // Was geloggt wurde, ist dokumentiert: Ein Tag mit Sätzen gilt im Nachhinein
+  // als erledigt, auch wenn das Training nie ausdrücklich abgeschlossen wurde.
+  const hasSets = x.entries.some((e) => e.sets.some((st) => st.reps > 0));
+  if (x.date < ref) return hasSets ? 'done' : 'missed';
+  return hasSets ? 'active' : 'planned';
 }
 
 /** Übungen einer Einheit in Reihenfolge: aus dem Wochenplan plus spontan ergänzte. */
